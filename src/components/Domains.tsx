@@ -18,21 +18,14 @@ const services = [
     linkLabel: "Cloud deployment",
   },
   {
-    eyebrow: "Process Automation & AI Agents",
+    eyebrow: "Business AI Agents",
     title: "We audit your workflows, then automate them",
     description:
-      "We start by mapping your operations to identify which decisions and workflows are high-volume, high-cost, and automatable. Then we build AI agents that execute them end-to-end: triaging tickets, processing claims, routing orders, and closing the loop without human intervention. Every agent runs on your infrastructure with full audit trails.",
+      "We map your operations to find which workflows are high-volume, high-cost, and automatable. Then we build AI agents that execute them end-to-end — powered by custom decision models where domain accuracy matters and frontier APIs where general reasoning is enough. Every agent ships with full audit trails and you own the orchestration layer.",
     link: "/services/ai-agents",
-    linkLabel: "Process automation",
+    linkLabel: "Business agents",
   },
-  {
-    eyebrow: "Full-Stack AI Ownership",
-    title: "No lock-in. No API rent. Yours forever.",
-    description:
-      "When we leave, you keep everything: model weights, training code, evaluation harnesses, deployment manifests. Your team can retrain, extend, and serve the models without calling us or paying a cloud provider for inference. That is the moat.",
-    link: "/services/full-stack-ownership",
-    linkLabel: "Full-stack ownership",
-  },
+
 ];
 
 export default function Domains() {
@@ -46,7 +39,7 @@ export default function Domains() {
               aria-hidden
               className="h-px w-6 shrink-0 translate-y-[calc(0.5px-0.365em)] bg-teal"
             />
-            Four pillars of independence
+            Three pillars of independence
           </p>
           <h2 className="font-display text-h2 text-ink mt-5 max-w-[22ch]">
             How we deliver sovereign AI.
@@ -54,7 +47,7 @@ export default function Domains() {
         </div>
 
         {/* Service cards */}
-        <div className="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {services.map((service, i) => (
             <div
               key={service.eyebrow}

@@ -12,7 +12,7 @@ const capabilities = [
   { title: "Domain-specific fine-tuning on proprietary data", desc: "Generic APIs treat every company the same. We take open-weight foundation models and fine-tune them on your internal data: historical decisions, operational telemetry, customer behavior, pricing signals, or risk factors. The result is a model that understands your business, not a statistical average of the internet." },
   { title: "Structured decision pipelines", desc: "A model alone is not a decision system. We build the full pipeline: data preprocessing, feature engineering, model inference, post-processing, and human-in-the-loop review gates. Every prediction comes with a confidence score and an explanation trace your team can audit." },
   { title: "Continuous evaluation and retraining", desc: "Markets shift, products change, and customer behavior evolves. We deliver automated evaluation harnesses that measure model drift against your KPIs and trigger retraining when performance degrades, all running on your infrastructure with no external dependency." },
-  { title: "Multi-model orchestration", desc: "Complex decisions often require multiple specialized models working together: a classifier to route, a scorer to rank, a generator to explain. We architect multi-model systems, if needed, where each component is fine-tuned for its specific task and the ensemble outperforms any single general-purpose model." },
+  { title: "Multi-model orchestration", desc: "Complex decisions often require multiple specialized models working together. We architect multi-model systems, if needed, where each component is fine-tuned for its specific task and the ensemble outperforms any single general-purpose model." },
   { title: "Full weight and code ownership", desc: "Every fine-tuned model we produce ships with its weights, training code, data pipeline definitions, evaluation suite, and the inference stack. Your team can retrain, modify, and deploy independently. There is no license key, no usage meter, no callback to our servers." },
 ];
 
@@ -21,7 +21,17 @@ const method = [
   { step: "Baseline and fine-tuning", desc: "We establish a baseline using the best available general-purpose model, then iteratively fine-tune on your data. Each iteration is evaluated against your metrics with side-by-side comparisons. You see the improvement at every step." },
   { step: "Production integration", desc: "The fine-tuned model is deployed into your decision workflow with monitoring, alerting, and fallback paths. We integrate with your existing systems, whether that is an ERP, a CRM, or a custom application." },
   { step: "Handoff and independence", desc: "We transfer all code, weights, pipelines, and documentation to your team. We train your engineers on retraining procedures and leave runbooks for every operational scenario. You are fully independent from day one after handoff." },
-  { step: "Ongoing support and iteration", desc: "Independence does not mean you are on your own. We offer ongoing support for teams that want it: model performance reviews, retraining assistance, architecture guidance as your needs evolve, and rapid iteration when new use cases emerge. You decide the level of engagement — from async advisory to embedded support." },
+  { step: "Ongoing support and iteration", desc: "Independence does not mean you are on your own. We offer ongoing support for teams that want it: model performance reviews, retraining assistance, architecture guidance as your needs evolve, and rapid iteration when new use cases emerge. You decide the level of engagement: from async advisory to embedded support." },
+];
+
+const comparison = [
+  { aspect: "Model weights", cloud: "Proprietary, inaccessible", ours: "Delivered to your storage, fully owned" },
+  { aspect: "Training data", cloud: "May be used for provider improvement", ours: "Never leaves your environment" },
+  { aspect: "Inference cost", cloud: "Per-token or per-request pricing", ours: "Scalable hardware cost, no usage fees" },
+  { aspect: "Availability", cloud: "Subject to provider uptime and rate limits", ours: "Your SLA, your infrastructure" },
+  { aspect: "Customization", cloud: "Limited fine-tuning options", ours: "Full control over architecture and training" },
+  { aspect: "Vendor dependency", cloud: "Locked to provider ecosystem", ours: "Zero external dependencies" },
+  { aspect: "Security", cloud: "Risks of provider leaks and security breaches", ours: "Fully owned and locked in" },
 ];
 
 const stats = [
@@ -41,7 +51,7 @@ export default function DecisionModelTrainingPage() {
           <div>
             <h1 className="font-display text-[clamp(2.4rem,4vw,3.5rem)] leading-[1.08] tracking-[-0.02em] text-ink reveal">Decision models trained on your data</h1>
             <p className="mt-8 text-lg leading-relaxed text-ink/70 reveal reveal-delay-1">
-              Off-the-shelf AI endpoints give you average answers. Your decisions deserve models that understand your domain, your data, and your edge cases.
+              Your business deserves models that understand your domain, your data, and your edge cases.
             </p>
             <p className="mt-6 text-[1.0625rem] leading-[1.7] text-ink/70 reveal reveal-delay-2">
               Agile Intelligency fine-tunes open-weight foundation models on your proprietary data, delivering decision systems that outperform generic cloud APIs by wide margins. Every model ships with its weights, training code, the evaluation suite, and a scalable inference stack. You own everything.
@@ -95,8 +105,65 @@ export default function DecisionModelTrainingPage() {
         </div>
       </section>
 
-      {/* Proof */}
+      {/* Comparison */}
+      <section className="bg-beige py-20 lg:py-28">
+        <div className="mx-auto w-full max-w-[1240px] px-6 sm:px-8 lg:px-12">
+          <div className="reveal">
+            <p className="flex items-baseline gap-3 text-eyebrow font-medium uppercase text-teal-ink">
+              <span aria-hidden className="h-px w-6 shrink-0 translate-y-[calc(0.5px-0.365em)] bg-teal" />
+              Comparison
+            </p>
+            <h2 className="font-display text-h2 text-ink mt-5">Cloud API vs. owned infrastructure</h2>
+          </div>
+          <div className="mt-16 overflow-x-auto">
+            <table className="w-full border-collapse reveal reveal-delay-1">
+              <thead>
+                <tr className="border-b-2 border-ink/15">
+                  <th className="py-4 pr-8 text-left text-sm font-medium text-ink/60"></th>
+                  <th className="py-4 pr-8 text-left text-sm font-medium text-ink/60">Cloud AI Provider</th>
+                  <th className="py-4 text-left text-sm font-medium text-teal-ink">Agile Intelligency</th>
+                </tr>
+              </thead>
+              <tbody>
+                {comparison.map((row, i) => (
+                  <tr key={i} className="border-b border-ink/8">
+                    <td className="py-4 pr-8 text-[0.95rem] font-medium text-ink">{row.aspect}</td>
+                    <td className="py-4 pr-8 text-[0.95rem] text-ink/60">{row.cloud}</td>
+                    <td className="py-4 text-[0.95rem] text-ink/80">{row.ours}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* The moat */}
       <section className="py-20 lg:py-28">
+        <div className="mx-auto w-full max-w-[1240px] px-6 sm:px-8 lg:px-12">
+          <div className="reveal">
+            <p className="flex items-baseline gap-3 text-eyebrow font-medium uppercase text-teal-ink">
+              <span aria-hidden className="h-px w-6 shrink-0 translate-y-[calc(0.5px-0.365em)] bg-teal" />
+              The moat
+            </p>
+            <h2 className="font-display text-h2 text-ink mt-5">Why ownership matters</h2>
+          </div>
+          <div className="mt-8 space-y-6 reveal reveal-delay-1">
+            <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
+              When your competitor uses the same cloud API you do, neither of you has an advantage. The model is the same. The data leaves both perimeters. The pricing is the same per-token fee.
+            </p>
+            <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
+              When you own a model fine-tuned on your proprietary data, running on your infrastructure, the advantage compounds. Every retraining cycle makes the model more attuned to your business. Your competitor cannot replicate it because they do not have your data. And because inference is typically a modest hardware cost, the economics improve with scale.
+            </p>
+            <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
+              That is the moat we build. It belongs to you.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Proof */}
+      <section className="bg-beige py-20 lg:py-28">
         <div className="mx-auto w-full max-w-[1240px] px-6 sm:px-8 lg:px-12">
           <div className="reveal">
             <p className="flex items-baseline gap-3 text-eyebrow font-medium uppercase text-teal-ink">

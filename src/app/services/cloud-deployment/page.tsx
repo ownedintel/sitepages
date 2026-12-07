@@ -33,9 +33,6 @@ export default function PrivateCloudDeploymentPage() {
           </nav>
           <div>
             <h1 className="font-display text-[clamp(2.4rem,4vw,3.5rem)] leading-[1.08] tracking-[-0.02em] text-ink reveal">Deployed wherever your data lives</h1>
-            <p className="mt-8 text-lg leading-relaxed text-ink/70 reveal reveal-delay-1">
-              Your model should run where it makes sense for your business — not where a vendor&apos;s pricing model pushes you.
-            </p>
             <p className="mt-6 text-[1.0625rem] leading-[1.7] text-ink/70 reveal reveal-delay-2">
               We deploy fine-tuned decision models on the infrastructure that fits your requirements: public cloud for speed and elasticity, private VPCs for data sovereignty, on-prem GPU clusters for full control, or air-gapped environments for classified workloads. You own the model everywhere it runs.
             </p>
@@ -51,7 +48,7 @@ export default function PrivateCloudDeploymentPage() {
               <span aria-hidden className="h-px w-6 shrink-0 translate-y-[calc(0.5px-0.365em)] bg-teal" />
               Deployment options
             </p>
-            <h2 className="font-display text-h2 text-ink mt-5">Six deployment patterns, one principle: you own the model</h2>
+            <h2 className="font-display text-h2 text-ink mt-5">Many deployment patterns, one principle: you own the stack</h2>
             <p className="mt-4 text-[0.95rem] text-ink/60">From public cloud to air-gapped — we deploy wherever your requirements demand.</p>
           </div>
           <div className="mt-16 space-y-8">

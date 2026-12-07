@@ -34,8 +34,8 @@ export default function Stats() {
             delay={2}
           />
           <StatCard
-            value="$0"
-            description="Ongoing inference cost to any cloud AI provider after deployment"
+            value="79%"
+            description="Average cost savings after moving from frontier APIs to hosted dedicated models"
             delay={3}
           />
           <StatCard

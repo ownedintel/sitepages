@@ -4,8 +4,8 @@ import IsometricGrid from "./IsometricGrid";
 const serviceLinks = [
   { label: "Model Fine-Tuning", href: "/services/decision-model-training" },
   { label: "Cloud Deployment", href: "/services/cloud-deployment" },
-  { label: "Process Automation & AI Agents", href: "/services/ai-agents" },
-  { label: "Full-Stack Ownership", href: "/services/full-stack-ownership" },
+  { label: "Business AI Agents", href: "/services/ai-agents" },
+
 ];
 
 export default function Hero() {

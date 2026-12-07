@@ -3,8 +3,8 @@ import Link from "next/link";
 const serviceLinks = [
   { label: "Decision Model Fine-Tuning", href: "/services/decision-model-training" },
   { label: "Public & Private Cloud Deployment", href: "/services/cloud-deployment" },
-  { label: "Process Automation & AI Agents", href: "/services/ai-agents" },
-  { label: "Full-Stack AI Ownership", href: "/services/full-stack-ownership" },
+  { label: "Business AI Agents", href: "/services/ai-agents" },
+
   { label: "Case Studies", href: "/#case-studies" },
   { label: "Industries", href: "/industries" },
 ];
