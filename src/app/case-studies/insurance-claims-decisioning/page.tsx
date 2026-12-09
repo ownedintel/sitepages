@@ -41,7 +41,7 @@ export default function InsuranceClaimsCaseStudy() {
             <div className="reveal">
               <h2 className="font-display text-h3 text-ink">What we built</h2>
               <p className="mt-4 text-[1.0625rem] leading-[1.7] text-ink/80">
-                We fine-tuned a decision model on seven years of the insurer&apos;s claims data: submission details, adjuster notes, settlement outcomes, fraud flags, and policy terms. The model learned which claims could be auto-approved within policy limits, which needed specific adjuster expertise, and which carried fraud indicators requiring investigation.
+                We trained a decision model on seven years of the insurer&apos;s claims data: submission details, adjuster notes, settlement outcomes, fraud flags, and policy terms. The model learned which claims could be auto-approved within policy limits, which needed specific adjuster expertise, and which carried fraud indicators requiring investigation.
               </p>
               <p className="mt-4 text-[1.0625rem] leading-[1.7] text-ink/80">
                 On top of the decision model, we built an AI agent that executes the full triage workflow: it reads incoming claim submissions, extracts key fields, cross-references policy terms, makes an approve/escalate/investigate decision, triggers the corresponding action in the claims management system, and generates an audit trail for every decision. Claims below the auto-approval threshold are paid out without human touch. Complex claims are routed to the right specialist adjuster with a pre-populated case summary.

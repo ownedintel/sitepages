@@ -41,7 +41,7 @@ export default function ManufacturingQualityCaseStudy() {
             <div className="reveal">
               <h2 className="font-display text-h3 text-ink">What we built</h2>
               <p className="mt-4 text-[1.0625rem] leading-[1.7] text-ink/80">
-                We fine-tuned a decision model on three years of the manufacturer&apos;s quality data: inspection results, defect classifications, machine parameters at time of production, raw material batch properties, and environmental conditions. The model makes an accept/reject decision for every unit as it comes off the line, using sensor readings and process parameters captured in real time.
+                We trained a decision model on three years of the manufacturer&apos;s quality data: inspection results, defect classifications, machine parameters at time of production, raw material batch properties, and environmental conditions. The model makes an accept/reject decision for every unit as it comes off the line, using sensor readings and process parameters captured in real time.
               </p>
               <p className="mt-4 text-[1.0625rem] leading-[1.7] text-ink/80">
                 Inference runs on hardened edge servers installed at each production line, processing unit data in under 50ms so the line never pauses. Rejected units are automatically diverted to a rework station with a defect classification and probable root cause. The model retrains monthly on new inspection data to stay calibrated as materials and machine conditions evolve. All processing stays on the plant floor — no production data leaves the facility.
