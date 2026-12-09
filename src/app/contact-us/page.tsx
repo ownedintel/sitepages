@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import PageLayout from "@/components/PageLayout";
 import PageHero from "@/components/PageHero";
 
@@ -12,12 +12,19 @@ const tabs = [
 export default function ContactPage() {
   const [activeTab, setActiveTab] = useState<"schedule" | "email">("schedule");
 
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = "https://assets.calendly.com/assets/external/widget.js";
+    script.async = true;
+    document.body.appendChild(script);
+  }, []);
+
   return (
     <PageLayout>
       <PageHero
         eyebrow="Contact"
-        title="Schedule a Consultation"
-        description="Book a 30-minute call and we will map the opportunities."
+        title="Contact Us"
+        description="Get in touch to discuss your AI needs."
       />
 
       <section className="pb-20 lg:pb-28">
@@ -41,33 +48,84 @@ export default function ContactPage() {
 
           {/* Tab content */}
           <div className="mt-10 reveal reveal-delay-1">
-            {activeTab === "schedule" ? (
-              <div className="flex min-h-[60vh] items-center justify-center border border-ink/10 bg-paper" aria-label="Calendly scheduling widget">
-                <div className="text-center">
-                  <svg viewBox="0 0 24 24" fill="none" className="mx-auto h-16 w-16 text-teal/30">
-                    <rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" strokeWidth="1.5" />
-                    <line x1="3" y1="10" x2="21" y2="10" stroke="currentColor" strokeWidth="1.5" />
-                    <line x1="16" y1="2" x2="16" y2="6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                    <line x1="8" y1="2" x2="8" y2="6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                  </svg>
-                  <p className="mt-6 text-sm text-slate">Loading scheduler&hellip;</p>
-                </div>
-              </div>
-            ) : (
-              <div className="flex min-h-[40vh] flex-col items-center justify-center border border-ink/10 bg-paper p-12">
-                <svg viewBox="0 0 24 24" fill="none" className="h-16 w-16 text-teal/30">
-                  <rect x="2" y="4" width="20" height="16" rx="2" stroke="currentColor" strokeWidth="1.5" />
-                  <path d="M2 7l10 7 10-7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <a
-                  href="mailto:hello@agileintelligency.com"
-                  className="mt-6 text-xl font-medium text-teal-ink transition-colors hover:text-teal"
+            <div
+              className="calendly-inline-widget w-full"
+              style={{ minHeight: "800px", height: "calc(80vh - 160px)", display: activeTab === "schedule" ? "block" : "none" }}
+              data-url="https://calendly.com/vankaumnii?hide_gdpr_banner=1"
+            />
+            {activeTab === "email" && (
+              <div className="border border-ink/10 bg-paper p-8 sm:p-12">
+                <form
+                  action="https://formsubmit.co/vlad@agileintelligency.com"
+                  method="POST"
+                  className="mx-auto max-w-[640px] space-y-6"
                 >
-                  hello@agileintelligency.com
-                </a>
-                <p className="mt-3 text-sm text-slate">
-                  We typically respond within one business day.
-                </p>
+                  {/* FormSubmit config */}
+                  <input type="hidden" name="_subject" value="New inquiry from agileintelligency.com" />
+                  <input type="hidden" name="_captcha" value="false" />
+                  <input type="hidden" name="_next" value="https://agileintelligency.com/contact-us?sent=true" />
+                  <input type="text" name="_honey" className="hidden" />
+
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="name" className="block text-sm font-medium text-ink/80">Name</label>
+                      <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        required
+                        className="mt-2 w-full border border-ink/15 bg-paper px-4 py-3 text-[0.95rem] text-ink outline-none transition-colors focus:border-teal"
+                        placeholder="Your name"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="email" className="block text-sm font-medium text-ink/80">Email</label>
+                      <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        required
+                        className="mt-2 w-full border border-ink/15 bg-paper px-4 py-3 text-[0.95rem] text-ink outline-none transition-colors focus:border-teal"
+                        placeholder="you@company.com"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="company" className="block text-sm font-medium text-ink/80">Company</label>
+                    <input
+                      type="text"
+                      id="company"
+                      name="company"
+                      className="mt-2 w-full border border-ink/15 bg-paper px-4 py-3 text-[0.95rem] text-ink outline-none transition-colors focus:border-teal"
+                      placeholder="Company name"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="message" className="block text-sm font-medium text-ink/80">Message</label>
+                    <textarea
+                      id="message"
+                      name="message"
+                      required
+                      rows={5}
+                      className="mt-2 w-full resize-y border border-ink/15 bg-paper px-4 py-3 text-[0.95rem] text-ink outline-none transition-colors focus:border-teal"
+                      placeholder="Tell us about your use case or what you'd like to discuss"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-2 bg-deep-teal px-8 py-3.5 text-sm font-medium text-cream transition-all duration-300 hover:bg-deep-teal/90"
+                  >
+                    Send message
+                    <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4">
+                      <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+
+                  <p className="text-sm text-slate">We typically respond within one business day.</p>
+                </form>
               </div>
             )}
           </div>

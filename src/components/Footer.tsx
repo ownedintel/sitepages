@@ -49,12 +49,7 @@ export default function Footer() {
               You own the models, the training pipeline, and the inference
               stack. Zero cloud-provider lock-in.
             </p>
-            <a
-              href="mailto:hello@agileintelligency.com"
-              className="mt-3 inline-block text-sm font-medium text-teal-ink transition-colors hover:text-teal"
-            >
-              hello@agileintelligency.com
-            </a>
+
           </div>
 
           {/* Link columns */}
