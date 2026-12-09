@@ -41,7 +41,7 @@ export default function TelecomChurnCaseStudy() {
             <div className="reveal">
               <h2 className="font-display text-h3 text-ink">What we built</h2>
               <p className="mt-4 text-[1.0625rem] leading-[1.7] text-ink/80">
-                We fine-tuned a decision model on five years of the telecom&apos;s subscriber data: usage patterns, billing history, service calls, network quality metrics, plan changes, and churn outcomes. The model does not just predict who will churn — it decides what to do about it: which subscribers to contact, through which channel, with which specific offer (plan upgrade, discount, service credit, or no action), and when to make the intervention.
+                We trained a decision model on five years of the telecom&apos;s subscriber data: usage patterns, billing history, service calls, network quality metrics, plan changes, and churn outcomes. The model does not just predict who will churn — it decides what to do about it: which subscribers to contact, through which channel, with which specific offer (plan upgrade, discount, service credit, or no action), and when to make the intervention.
               </p>
               <p className="mt-4 text-[1.0625rem] leading-[1.7] text-ink/80">
                 The system runs nightly on the telecom&apos;s private infrastructure, generating a prioritized list of retention actions for the next day. High-confidence decisions execute automatically through the CRM — triggering an SMS, an in-app offer, or a proactive service call. Borderline cases surface to retention agents with a recommended action and the reasoning behind it. No subscriber data leaves the telecom&apos;s network.

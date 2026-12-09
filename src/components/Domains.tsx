@@ -3,25 +3,25 @@ import Link from "next/link";
 const services = [
   {
     eyebrow: "Decision Model Fine-Tuning",
-    title: "Models trained on your data, for your decisions",
+    title: "Your data already knows the answer",
     description:
-      "We take open-weight foundation models and fine-tune them on your proprietary data: pricing signals, demand curves, risk factors, operational telemetry. The result is a decision model that reflects how your business actually works, not a generic API endpoint that approximates it.",
+      "Generic APIs average the entire internet. Your pricing, your risk tolerances, your edge cases aren't average. We train models on the decisions your team has actually made, so the model learns what good looks like in your context.",
     link: "/services/decision-model-training",
     linkLabel: "Model fine-tuning",
   },
   {
     eyebrow: "Public & Private Cloud Deployment",
-    title: "Deployed wherever your data lives",
+    title: "Runs where your compliance team says it should",
     description:
-      "Every model we build ships to infrastructure you control: a managed cloud environment, your private VPC, your data center, or an air-gapped network. We stand up the full serving stack, from GPU orchestration to load balancing, optimized for your security and performance requirements.",
+      "Some clients want AWS. Some need air-gapped servers on a factory floor. We deploy to whatever infrastructure fits your security and compliance requirements, and handle the GPU stack so your team doesn't have to.",
     link: "/services/cloud-deployment",
     linkLabel: "Cloud deployment",
   },
   {
     eyebrow: "Business AI Agents",
-    title: "We audit your workflows, then automate them",
+    title: "Automation that starts with understanding",
     description:
-      "We map your operations to find which workflows are high-volume, high-cost, and automatable. Then we build AI agents that execute them end-to-end — powered by custom decision models where domain accuracy matters and frontier APIs where general reasoning is enough. Every agent ships with full audit trails and you own the orchestration layer.",
+      "Before building anything, we figure out which of your workflows are worth automating and which aren't. Then we build agents that actually do the work — using fine-tuned models where precision matters and off-the-shelf APIs where it doesn't.",
     link: "/services/ai-agents",
     linkLabel: "Business agents",
   },
@@ -39,10 +39,10 @@ export default function Domains() {
               aria-hidden
               className="h-px w-6 shrink-0 translate-y-[calc(0.5px-0.365em)] bg-teal"
             />
-            Three pillars of independence
+            What we do
           </p>
           <h2 className="font-display text-h2 text-ink mt-5 max-w-[22ch]">
-            How we deliver sovereign AI.
+            Three services. One principle: you own it.
           </h2>
         </div>
 

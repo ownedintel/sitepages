@@ -41,7 +41,7 @@ export default function LogisticsCarrierCaseStudy() {
             <div className="reveal">
               <h2 className="font-display text-h3 text-ink">What we built</h2>
               <p className="mt-4 text-[1.0625rem] leading-[1.7] text-ink/80">
-                We fine-tuned a decision model on two years of the 3PL&apos;s shipment data: carrier performance by lane, actual vs. quoted transit times, damage rates, accessorial charges, fuel surcharge patterns, and shipper SLA requirements. The model makes the carrier selection decision for every shipment: which carrier, which service level, and whether to consolidate with other shipments on the same lane.
+                We trained a decision model on two years of the 3PL&apos;s shipment data: carrier performance by lane, actual vs. quoted transit times, damage rates, accessorial charges, fuel surcharge patterns, and shipper SLA requirements. The model makes the carrier selection decision for every shipment: which carrier, which service level, and whether to consolidate with other shipments on the same lane.
               </p>
               <p className="mt-4 text-[1.0625rem] leading-[1.7] text-ink/80">
                 The system integrates with the 3PL&apos;s TMS and runs in real time as shipments are tendered. For standard shipments, the model auto-assigns the carrier and books the load. For high-value or time-critical shipments, it presents the top three options with cost, transit time, and reliability scores to the coordinator for final approval. The model retrains weekly on new shipment outcomes to stay current with carrier performance shifts and rate changes.

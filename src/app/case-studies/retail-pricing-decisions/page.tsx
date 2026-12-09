@@ -41,7 +41,7 @@ export default function RetailPricingCaseStudy() {
             <div className="reveal">
               <h2 className="font-display text-h3 text-ink">What we built</h2>
               <p className="mt-4 text-[1.0625rem] leading-[1.7] text-ink/80">
-                We fine-tuned a decision model on three years of the retailer&apos;s transactional data: SKU-level sell-through curves, markdown histories, promotion response rates, inventory positions, and customer purchase behavior across all 600 locations. The model does not predict demand — it makes the decision: when to mark down, by how much, and which customer segments to target with which promotions.
+                We trained a decision model on three years of the retailer&apos;s transactional data: SKU-level sell-through curves, markdown histories, promotion response rates, inventory positions, and customer purchase behavior across all 600 locations. The model does not predict demand — it makes the decision: when to mark down, by how much, and which customer segments to target with which promotions.
               </p>
               <p className="mt-4 text-[1.0625rem] leading-[1.7] text-ink/80">
                 The system runs nightly on the retailer&apos;s private cloud, generating markdown and promotion decisions for the next business day. Category managers review a dashboard of recommended actions with confidence scores and projected margin impact. High-confidence decisions above a configurable threshold execute automatically through the pricing system. Edge cases surface for human review with a full rationale trace.

@@ -8,8 +8,8 @@ interface CTASectionProps {
 }
 
 export default function CTASection({
-  title = "Ready to own your AI?",
-  description = "The first conversation is a working session with one of our engineers. We will assess your data, map decision points where a fine-tuned model outperforms generic APIs, and outline exactly what the deployment looks like on your infrastructure.",
+  title = "Let's look at your data together",
+  description = "No slide decks. The first conversation is a working session where we look at your actual decision data and tell you whether a custom model will beat the generic alternative for your use case. If it won't, we'll say so.",
   buttonLabel = "Schedule a consultation",
   buttonHref = "/contact-us",
 }: CTASectionProps) {
