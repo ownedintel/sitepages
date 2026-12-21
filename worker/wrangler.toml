@@ -3,41 +3,9 @@ main = "src/index.ts"
 compatibility_date = "2024-11-01"
 
 # --- Secrets (set via `wrangler secret put`) ---
-# AI_GATEWAY_API_KEY   – Vercel AI Gateway key
-# TURNSTILE_SECRET_KEY – Cloudflare Turnstile secret
-# HMAC_SECRET          – for hashing visitor IPs/cookies
-
-# --- Durable Objects ---
-[durable_objects]
-bindings = [
-  { name = "RATE_LIMITER", class_name = "RateLimiter" },
-  { name = "CREDIT_TRACKER", class_name = "CreditTracker" }
-]
-
-[[migrations]]
-tag = "v1"
-new_classes = ["RateLimiter", "CreditTracker"]
-
-# --- D1 Database ---
-[[d1_databases]]
-binding = "DB"
-database_name = "decision-demo-db"
-database_id = "placeholder-replace-after-creation"
+# AI_GATEWAY_API_KEY – Vercel AI Gateway key
 
 # --- Environment variables ---
 [vars]
 ALLOWED_ORIGIN = "https://agileintelligency.com"
 MODEL_ID = "perplexity/pplx-decider-v1.3"
-FREE_CREDIT_USD = "5.00"
-SAFETY_MARGIN_USD = "0.25"
-COST_PER_MILLION_INPUT = "0.02"
-MAX_REQUESTS_PER_VISITOR_PER_HOUR = "30"
-MAX_REQUESTS_GLOBAL_PER_HOUR = "300"
-FREE_REQUESTS_BEFORE_CAPTCHA = "2"
-
-# --- Cron triggers ---
-[triggers]
-crons = [
-  "0 * * * *",   # hourly: credit check, cleanup
-  "0 3 * * *"    # daily 3am: retention deletion, smoke test
-]

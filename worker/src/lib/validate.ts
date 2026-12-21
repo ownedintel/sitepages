@@ -7,8 +7,6 @@ const MIN_OPTIONS = 2;
 const MAX_SCORE_LEVELS = 10;
 const MAX_INSTRUCTIONS_LENGTH = 500;
 const MAX_STATE_CHARS = 32_000; // ~8,000 tokens
-const MAX_BODY_SIZE = 64 * 1024; // 64 KB without images
-const MAX_BODY_SIZE_IMAGES = 1.5 * 1024 * 1024; // 1.5 MB with images
 const MAX_IMAGES = 2;
 
 interface ValidationResult {
@@ -24,26 +22,20 @@ export function validateRequest(body: unknown): ValidationResult {
 
   const b = body as DecideRequestBody;
 
-  if (!b.request || typeof b.request !== "object") {
-    return { ok: false, error: "invalid_request", details: "Missing 'request' field." };
-  }
-
-  const { state, questions, images } = b.request;
-
   // State
-  if (typeof state !== "string" || state.trim().length === 0) {
+  if (typeof b.state !== "string" || b.state.trim().length === 0) {
     return { ok: false, error: "invalid_request", details: "State must be a non-empty string." };
   }
-  if (state.length > MAX_STATE_CHARS) {
+  if (b.state.length > MAX_STATE_CHARS) {
     return { ok: false, error: "too_long", details: `State exceeds ${MAX_STATE_CHARS} characters.` };
   }
 
   // Questions
-  if (!questions || typeof questions !== "object" || Array.isArray(questions)) {
+  if (!b.questions || typeof b.questions !== "object" || Array.isArray(b.questions)) {
     return { ok: false, error: "invalid_request", details: "Questions must be a keyed object." };
   }
 
-  const keys = Object.keys(questions);
+  const keys = Object.keys(b.questions);
   if (keys.length === 0) {
     return { ok: false, error: "invalid_request", details: "At least one question is required." };
   }
@@ -60,17 +52,17 @@ export function validateRequest(body: unknown): ValidationResult {
       };
     }
 
-    const q = questions[key] as Question;
+    const q = b.questions[key] as Question;
     const v = validateQuestion(key, q);
     if (!v.ok) return v;
   }
 
   // Images
-  if (images !== undefined) {
-    if (!Array.isArray(images)) {
+  if (b.images !== undefined) {
+    if (!Array.isArray(b.images)) {
       return { ok: false, error: "invalid_request", details: "Images must be an array." };
     }
-    if (images.length > MAX_IMAGES) {
+    if (b.images.length > MAX_IMAGES) {
       return { ok: false, error: "invalid_request", details: `At most ${MAX_IMAGES} images.` };
     }
   }
@@ -142,21 +134,4 @@ function validateQuestion(key: string, q: Question): ValidationResult {
   }
 
   return { ok: true };
-}
-
-export function estimateTokens(state: string, questions: Record<string, Question>): number {
-  let chars = state.length;
-  for (const q of Object.values(questions)) {
-    chars += q.instructions.length;
-    if (q.type === "choice") {
-      for (const [k, v] of Object.entries(q.criteria)) {
-        chars += k.length + v.length;
-      }
-    } else if (q.type === "score") {
-      for (const level of q.criteria) {
-        chars += level.length;
-      }
-    }
-  }
-  return Math.ceil(chars / 4);
 }

@@ -70,22 +70,13 @@ export default function PrivacyPage() {
               When you use the Decision Model Demo at <a href="/demo" className="text-teal-ink hover:text-teal">/demo</a>, the following additional terms apply.
             </p>
             <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
-              <strong>What we collect for every demo request:</strong> a request identifier, timestamp, a hashed representation of your IP address (using a salt that rotates monthly, so records cannot be linked across months), your country (from the Cloudflare CF-IPCountry header; we do not store your IP address), the model used, input token count, number of questions, whether images were attached, whether a CAPTCHA was used, the HTTP status code, response latency, and estimated cost. This metadata is kept for 90 days.
+              <strong>What we collect:</strong> we do not log or store the content of your demo requests. The Worker proxies your request to the AI Gateway and returns the result without persisting any data. Standard Cloudflare edge logs (IP address, timestamp, URL) may be retained by Cloudflare for up to 72 hours per their data processing terms.
             </p>
             <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
-              <strong>Content logging (opt-in only):</strong> if you tick the &ldquo;Let us keep the text of this request&rdquo; checkbox, we also store a redacted copy of your state text, questions, and the model&apos;s answers. Before storage, we automatically replace email addresses, phone numbers, payment card numbers, government ID numbers, and IP addresses with placeholders. This content is kept for 30 days. You may delete your logged request at any time using the request ID shown with your results, either through the &ldquo;Delete my request&rdquo; button or by emailing us.
+              <strong>Third-party processors:</strong> demo requests are processed by <strong>Cloudflare</strong> (Worker hosting), <strong>Vercel</strong> (AI Gateway), and <strong>Perplexity</strong> (the decision model provider, accessed through Vercel). Perplexity may retain your inputs under its own terms. We encourage you not to enter personal or confidential information.
             </p>
             <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
-              <strong>Third-party processors:</strong> demo requests are processed by <strong>Cloudflare</strong> (hosting and security), <strong>Vercel</strong> (AI Gateway), and <strong>Perplexity</strong> (the decision model provider, accessed through Vercel). The model used (Perplexity Decider v1.3) is not a Zero Data Retention model, so Perplexity may retain your inputs under its own terms. We encourage you not to enter personal or confidential information.
-            </p>
-            <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
-              <strong>Cookies:</strong> the demo uses a rate-limit cookie and Cloudflare Turnstile (a CAPTCHA service). Both are strictly necessary for security and abuse prevention, so no cookie consent banner is required. No analytics or advertising cookies are used.
-            </p>
-            <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
-              <strong>Legal basis:</strong> metadata logging for security and abuse prevention relies on our legitimate interests (GDPR Art. 6(1)(f)). Content logging relies on your consent (GDPR Art. 6(1)(a)), given through the opt-in checkbox. You may withdraw consent at any time by deleting your request or contacting us.
-            </p>
-            <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
-              <strong>International transfers:</strong> your data may be transferred to the United States where our processors operate. We rely on the EU&ndash;US Data Privacy Framework certifications of our processors and standard contractual clauses where applicable.
+              <strong>Cookies:</strong> the demo does not set any cookies. No analytics or advertising cookies are used.
             </p>
 
             <h2 className="font-display text-h3 text-ink pt-4">Changes to Privacy Policy</h2>

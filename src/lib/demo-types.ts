@@ -54,21 +54,13 @@ export interface DecideResponse {
   model: string;
   latencyMs: number;
   inputTokens: number;
-  requestId: string;
 }
 
 export interface ApiError {
   error: string;
   details?: string;
   retryAfterS?: number;
-  resumesAt?: string;
   message?: string;
-}
-
-export interface StatusResponse {
-  paused: boolean;
-  resumesAt?: string;
-  requestsBeforeCaptcha: number;
 }
 
 // Form state helpers

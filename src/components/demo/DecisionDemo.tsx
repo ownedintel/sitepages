@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useCallback, useEffect } from "react";
 import type {
   QuestionFormState,
   DecideResponse,
@@ -9,11 +9,10 @@ import type {
   ApiError,
 } from "@/lib/demo-types";
 import { templates } from "@/lib/demo-templates";
-import { decide, getStatus, deleteRequest } from "@/lib/demo-api";
+import { decide } from "@/lib/demo-api";
 import QuestionEditor from "./QuestionEditor";
 import ResultsDisplay from "./ResultsDisplay";
 
-const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 const MAX_STATE_CHARS = 32_000;
 
 let formIdCounter = 100;
@@ -37,105 +36,19 @@ function estimateTokens(text: string): number {
   return Math.ceil(text.length / 4);
 }
 
-function getVisitorId(): string {
-  if (typeof window === "undefined") return "";
-  let id = localStorage.getItem("visitor_id");
-  if (!id) {
-    id = crypto.randomUUID();
-    localStorage.setItem("visitor_id", id);
-  }
-  return id;
-}
-
 export default function DecisionDemo() {
   // Form state
   const [state, setState] = useState("");
   const [questions, setQuestions] = useState<QuestionFormState[]>([
     makeEmptyQuestion(),
   ]);
-  const [logConsent, setLogConsent] = useState(false);
   const [jsonMode, setJsonMode] = useState(false);
   const [jsonText, setJsonText] = useState("");
-
-  // Status
-  const [requestsBeforeCaptcha, setRequestsBeforeCaptcha] = useState<number>(2);
-  const [paused, setPaused] = useState(false);
-  const [resumesAt, setResumesAt] = useState<string | undefined>();
 
   // Result
   const [result, setResult] = useState<DecideResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-
-  // Turnstile
-  const [captchaToken, setCaptchaToken] = useState<string | undefined>();
-  const turnstileRef = useRef<HTMLDivElement>(null);
-  const turnstileWidgetId = useRef<string | null>(null);
-
-  const captchaNeeded = requestsBeforeCaptcha <= 0;
-
-  // Load status on mount
-  useEffect(() => {
-    getStatus(getVisitorId()).then((s) => {
-      if (s) {
-        setRequestsBeforeCaptcha(s.requestsBeforeCaptcha);
-        setPaused(s.paused);
-        setResumesAt(s.resumesAt);
-      }
-    });
-  }, []);
-
-  // Render Turnstile widget when captcha becomes needed
-  useEffect(() => {
-    if (!captchaNeeded || !TURNSTILE_SITE_KEY) return;
-    if (!turnstileRef.current) return;
-
-    // Load Turnstile script if not present
-    const scriptId = "cf-turnstile-script";
-    if (!document.getElementById(scriptId)) {
-      const script = document.createElement("script");
-      script.id = scriptId;
-      script.src =
-        "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-      script.async = true;
-      script.onload = () => renderWidget();
-      document.head.appendChild(script);
-    } else {
-      renderWidget();
-    }
-
-    function renderWidget() {
-      if (!turnstileRef.current) return;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const turnstile = (window as unknown as Record<string, unknown>).turnstile as Record<string, (...args: unknown[]) => unknown> | undefined;
-      if (!turnstile) return;
-      // Clear any previous widget
-      if (turnstileWidgetId.current) {
-        try {
-          turnstile.remove(turnstileWidgetId.current);
-        } catch {}
-      }
-      turnstileRef.current.innerHTML = "";
-      turnstileWidgetId.current = turnstile.render(turnstileRef.current, {
-        sitekey: TURNSTILE_SITE_KEY,
-        callback: (token: string) => setCaptchaToken(token),
-        "expired-callback": () => setCaptchaToken(undefined),
-        theme: "light",
-      }) as string;
-    }
-  }, [captchaNeeded]);
-
-  // Reset Turnstile after each submission so a fresh token is obtained
-  const resetTurnstile = useCallback(() => {
-    setCaptchaToken(undefined);
-    const turnstile = (window as unknown as Record<string, unknown>).turnstile as Record<string, (...args: unknown[]) => unknown> | undefined;
-    if (turnstile && turnstileWidgetId.current) {
-      try {
-        turnstile.reset(turnstileWidgetId.current);
-      } catch {}
-    }
-  }, []);
 
   // Build request from form state
   const buildRequest = useCallback((): DecideRequest | null => {
@@ -208,18 +121,6 @@ export default function DecisionDemo() {
   const handleSubmit = async () => {
     setError(null);
 
-    if (paused) {
-      setError(
-        `The demo is paused until ${resumesAt ? new Date(resumesAt).toLocaleDateString() : "the next billing period"}.`
-      );
-      return;
-    }
-
-    if (captchaNeeded && !captchaToken) {
-      setError("Please complete the CAPTCHA verification.");
-      return;
-    }
-
     const req = buildRequest();
     if (!req) return;
 
@@ -231,68 +132,27 @@ export default function DecisionDemo() {
     setLoading(true);
     setResult(null);
 
-    const { data, error: apiErr, requestsBeforeCaptcha: rbc } = await decide(
-      req,
-      captchaToken,
-      logConsent,
-      getVisitorId()
-    );
+    const { data, error: apiErr } = await decide(req);
 
     setLoading(false);
 
-    if (rbc !== undefined) {
-      setRequestsBeforeCaptcha(rbc);
-    }
-
     if (apiErr) {
       handleApiError(apiErr);
-      resetTurnstile();
       return;
     }
 
     if (data) {
       setResult(data);
-      resetTurnstile();
     }
   };
 
   const handleApiError = (err: ApiError) => {
-    switch (err.error) {
-      case "captcha_required":
-        setRequestsBeforeCaptcha(0);
-        setError("CAPTCHA verification required. Please complete it below.");
-        break;
-      case "captcha_invalid":
-        setError("CAPTCHA verification failed. Please try again.");
-        break;
-      case "rate_limited":
-        setError("Too many requests. Please wait a minute.");
-        break;
-      case "paused":
-        setPaused(true);
-        setResumesAt(err.resumesAt);
-        setError(
-          `The demo is paused until ${err.resumesAt ? new Date(err.resumesAt).toLocaleDateString() : "the next billing period"}.`
-        );
-        break;
-      case "busy":
-        setError(
-          `The demo is busy. Try again in ${err.retryAfterS ?? 5} seconds.`
-        );
-        break;
-      default:
-        setError(err.details ?? err.message ?? "Something went wrong.");
-    }
-  };
-
-  const handleDelete = async (requestId: string) => {
-    setDeleting(true);
-    const ok = await deleteRequest(requestId);
-    setDeleting(false);
-    if (ok) {
-      setResult(null);
+    if (err.error === "busy") {
+      setError(
+        `The demo is busy. Try again in ${err.retryAfterS ?? 5} seconds.`
+      );
     } else {
-      setError("Could not delete the request. It may have already been removed.");
+      setError(err.details ?? err.message ?? "Something went wrong.");
     }
   };
 
@@ -300,9 +160,7 @@ export default function DecisionDemo() {
   const applyTemplate = (index: number) => {
     const tpl = templates[index];
     setState(tpl.state);
-    setQuestions(
-      tpl.questions.map((q) => ({ ...q, id: nextFormId() }))
-    );
+    setQuestions(tpl.questions.map((q) => ({ ...q, id: nextFormId() })));
     setResult(null);
     setError(null);
     setJsonMode(false);
@@ -455,52 +313,28 @@ export default function DecisionDemo() {
           </>
         )}
 
-        {/* Privacy notice + consent */}
-        <div className="space-y-2 text-xs text-slate border-t border-ink/5 pt-4">
+        {/* Privacy notice */}
+        <div className="text-xs text-slate border-t border-ink/5 pt-4">
           <p>
             Don&apos;t enter personal or confidential information. Requests are
-            sent to Vercel and Perplexity and logged as described in our{" "}
+            sent to Vercel and Perplexity as described in our{" "}
             <a href="/privacy" className="text-teal-ink hover:text-teal">
               Privacy notice
             </a>
             .
           </p>
-          <label className="flex items-start gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={logConsent}
-              onChange={(e) => setLogConsent(e.target.checked)}
-              className="mt-0.5 rounded border-ink/20 text-teal focus:ring-teal"
-            />
-            <span>
-              Let us keep the text of this request for 30 days to improve the
-              demo (optional).
-            </span>
-          </label>
         </div>
 
-        {/* Turnstile */}
-        {captchaNeeded && TURNSTILE_SITE_KEY && (
-          <div ref={turnstileRef} className="min-h-[65px]" />
-        )}
-
         {/* Submit */}
-        <div className="flex items-center gap-4">
+        <div>
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={loading || paused || (captchaNeeded && !captchaToken)}
+            disabled={loading}
             className="rounded-lg bg-deep-teal px-6 py-2.5 text-sm font-medium text-paper hover:bg-teal transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? "Running..." : "Get decision"}
           </button>
-          {!captchaNeeded && (
-            <span className="text-xs text-slate">
-              {requestsBeforeCaptcha} request
-              {requestsBeforeCaptcha !== 1 ? "s" : ""} left this hour without a
-              CAPTCHA
-            </span>
-          )}
         </div>
 
         {/* Error */}
@@ -543,11 +377,7 @@ export default function DecisionDemo() {
             <h2 className="text-eyebrow font-medium uppercase text-slate mb-4">
               Results
             </h2>
-            <ResultsDisplay
-              result={result}
-              onDelete={handleDelete}
-              deleting={deleting}
-            />
+            <ResultsDisplay result={result} />
           </div>
         )}
 

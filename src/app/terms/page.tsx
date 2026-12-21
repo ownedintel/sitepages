@@ -83,7 +83,7 @@ export default function TermsPage() {
               <strong>Availability.</strong> The Demo runs on a free-tier credit. It may be paused or unavailable at any time without notice. We do not guarantee uptime or response times.
             </p>
             <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
-              <strong>Content you submit.</strong> If you opt in to content logging, you grant us a limited licence to store and use the submitted text solely to improve the Demo, for the retention period stated in our <a href="/privacy" className="text-teal-ink hover:text-teal">Privacy Policy</a>. You may revoke this at any time by deleting your request.
+              <strong>Content you submit.</strong> We do not log or store the content of your demo requests. Your input is forwarded to the model provider and discarded by our systems after the response is returned.
             </p>
             <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
               <strong>Children.</strong> The Demo is not intended for use by anyone under the age of 13 (or 16 in some EU countries).

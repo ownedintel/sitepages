@@ -1,9 +1,12 @@
 # Cloudflare Worker Deployment
 
+The Worker is a minimal proxy that validates requests and forwards them to the
+Vercel AI Gateway, keeping the API key server-side. No database, no rate limiting,
+no Durable Objects -- runs entirely on the Cloudflare Workers **free plan**.
+
 ## Prerequisites
 
 - A Cloudflare account (sign up at https://dash.cloudflare.com/sign-up)
-- Workers Paid plan ($5/month) if using Durable Objects for rate limiting
 - Node.js 18+
 
 ## Steps
@@ -22,69 +25,23 @@ npm install
 npx wrangler login
 ```
 
-**Option B: API token (works without browser/on restricted networks)**
+**Option B: API token (works on restricted networks)**
 1. Go to https://dash.cloudflare.com/profile/api-tokens
 2. Click "Create Token"
 3. Use the "Edit Cloudflare Workers" template
-4. Create the token and export it:
+4. Export the token:
 ```bash
 export CLOUDFLARE_API_TOKEN="your-token-here"
 ```
 
-### 3. Subscribe to Workers Paid (if using Durable Objects)
-
-Dashboard > Workers & Pages > Plans > Workers Paid ($5/month).
-
-Skip this if rate limiting is refactored to use D1 instead.
-
-### 4. Create the D1 database
-
-```bash
-npx wrangler d1 create decision-demo-db
-```
-
-Copy the `database_id` from the output and update `wrangler.toml`:
-```toml
-[[d1_databases]]
-binding = "DB"
-database_name = "decision-demo-db"
-database_id = "YOUR-ID-HERE"   # <-- paste here
-```
-
-### 5. Initialize the database schema
-
-```bash
-npx wrangler d1 execute decision-demo-db --remote --file=./schema.sql
-```
-
-### 6. Register a Turnstile site (free)
-
-1. Dashboard > Turnstile > Add site
-2. Domain: `agileintelligency.com`
-3. Widget type: Managed
-4. Save the **site key** (for the frontend) and **secret key** (for step 7)
-
-### 7. Set secrets
+### 3. Set the API key secret
 
 ```bash
 npx wrangler secret put AI_GATEWAY_API_KEY
 # Paste your Vercel AI Gateway API key
-
-npx wrangler secret put TURNSTILE_SECRET_KEY
-# Paste the Turnstile secret key from step 6
-
-npx wrangler secret put HMAC_SECRET
-# Paste a random string, e.g.: openssl rand -hex 32
 ```
 
-### 8. Update ALLOWED_ORIGIN (if needed)
-
-In `wrangler.toml`, confirm `ALLOWED_ORIGIN` matches your frontend domain:
-```toml
-ALLOWED_ORIGIN = "https://agileintelligency.com"
-```
-
-### 9. Deploy
+### 4. Deploy
 
 ```bash
 npx wrangler deploy
@@ -92,34 +49,28 @@ npx wrangler deploy
 
 This outputs a URL like `decision-demo-api.<subdomain>.workers.dev`.
 
-### 10. Custom domain (optional)
+### 5. Custom domain (optional)
 
-1. Dashboard > Workers & Pages > decision-demo-api > Settings > Domains & Routes
-2. Add `api.agileintelligency.com`
-3. Requires the domain to be on Cloudflare DNS
+Dashboard > Workers & Pages > decision-demo-api > Settings > Domains & Routes >
+add `api.agileintelligency.com`. Requires the domain to be on Cloudflare DNS.
 
-### 11. Set frontend environment variables
+### 6. Set frontend environment variable
 
-In the Next.js site, set these before building (in `.env.production` or GitHub Actions secrets):
+In the Next.js site, set before building (in `.env.production` or GitHub Actions secrets):
 
 ```
 NEXT_PUBLIC_DEMO_API_URL=https://api.agileintelligency.com
-NEXT_PUBLIC_TURNSTILE_SITE_KEY=0x...  # site key from step 6
 ```
 
-These are only needed once the Worker and Turnstile are live. The frontend builds
-and renders without them (defaults to `https://api.agileintelligency.com` and
-skips the Turnstile widget).
+Only needed once the Worker is live. The frontend builds and renders without it
+(defaults to `https://api.agileintelligency.com`).
 
 ## Vercel AI Gateway Setup
 
-1. Create a **separate Vercel team** just for this demo (to isolate the $5 free credit)
-2. Enable the AI Gateway on the team
+1. Create a Vercel account/team
+2. Enable the AI Gateway
 3. Generate an API key: Team Settings > AI Gateway > API Keys
-4. Use this key in step 7 above
-
-**Important:** Never buy AI Gateway credits on this team. Buying moves the team
-to the paid tier permanently and the $5 free credit stops.
+4. Use this key in step 3 above
 
 ## Useful commands
 
@@ -129,10 +80,4 @@ npx wrangler dev
 
 # Check logs
 npx wrangler tail
-
-# Run schema locally
-npx wrangler d1 execute decision-demo-db --local --file=./schema.sql
-
-# Check database contents
-npx wrangler d1 execute decision-demo-db --remote --command="SELECT COUNT(*) FROM request_log"
 ```

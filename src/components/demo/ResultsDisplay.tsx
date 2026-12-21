@@ -4,11 +4,9 @@ import type { DecideResponse, Answer } from "@/lib/demo-types";
 
 interface Props {
   result: DecideResponse;
-  onDelete: (requestId: string) => void;
-  deleting: boolean;
 }
 
-export default function ResultsDisplay({ result, onDelete, deleting }: Props) {
+export default function ResultsDisplay({ result }: Props) {
   const copyJson = () => {
     navigator.clipboard.writeText(JSON.stringify(result, null, 2));
   };
@@ -23,25 +21,16 @@ export default function ResultsDisplay({ result, onDelete, deleting }: Props) {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate pt-2 border-t border-ink/5">
         <span>{result.latencyMs} ms</span>
         <span>{result.inputTokens} tokens</span>
-        <span className="font-mono">{result.requestId}</span>
       </div>
 
       {/* Actions */}
-      <div className="flex flex-wrap gap-2">
+      <div>
         <button
           type="button"
           onClick={copyJson}
           className="rounded border border-ink/10 px-3 py-1.5 text-xs text-ink hover:bg-beige transition-colors"
         >
           Copy JSON
-        </button>
-        <button
-          type="button"
-          onClick={() => onDelete(result.requestId)}
-          disabled={deleting}
-          className="rounded border border-ink/10 px-3 py-1.5 text-xs text-slate hover:text-ink hover:bg-beige transition-colors disabled:opacity-50"
-        >
-          {deleting ? "Deleting..." : "Delete my request"}
         </button>
       </div>
     </div>
