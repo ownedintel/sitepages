@@ -1,4 +1,6 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
+export const config = {
+  runtime: "edge",
+};
 
 const MODEL_ID = process.env.MODEL_ID ?? "perplexity/pplx-decider-v1.3";
 const AI_GATEWAY_API_KEY = process.env.AI_GATEWAY_API_KEY ?? "";
@@ -80,37 +82,58 @@ function validate(body: Record<string, unknown>): { ok: boolean; error?: string;
   return { ok: true };
 }
 
+// --- Helpers ---
+
+function json(data: unknown, status = 200, extraHeaders?: Record<string, string>) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Max-Age": "86400",
+      ...extraHeaders,
+    },
+  });
+}
+
 // --- Handler ---
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  // CORS
-  res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.setHeader("Access-Control-Max-Age", "86400");
-
-  if (req.method === "OPTIONS") {
-    return res.status(204).end();
+export default async function handler(request: Request) {
+  // CORS preflight
+  if (request.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type",
+        "Access-Control-Max-Age": "86400",
+      },
+    });
   }
 
-  if (req.method !== "POST") {
-    return res.status(405).json({ error: "method_not_allowed" });
+  if (request.method !== "POST") {
+    return json({ error: "method_not_allowed" }, 405);
   }
 
   // Parse
-  const body = req.body;
-  if (!body || typeof body !== "object") {
-    return res.status(400).json({ error: "invalid_request", details: "Invalid JSON." });
+  let body: Record<string, unknown>;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "invalid_request", details: "Invalid JSON." }, 400);
   }
 
   // Validate
   const v = validate(body);
   if (!v.ok) {
-    return res.status(v.error === "too_long" ? 413 : 400).json({ error: v.error, details: v.details });
+    return json({ error: v.error, details: v.details }, v.error === "too_long" ? 413 : 400);
   }
 
   if (!AI_GATEWAY_API_KEY) {
-    return res.status(503).json({ error: "unavailable", details: "API key not configured." });
+    return json({ error: "unavailable", details: "API key not configured." }, 503);
   }
 
   // Build gateway request
@@ -143,16 +166,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (gwRes.status === 429) {
       const retryAfter = gwRes.headers.get("Retry-After");
-      return res.status(503).json({ error: "busy", retryAfterS: parseInt(retryAfter ?? "5", 10) });
+      return json({ error: "busy", retryAfterS: parseInt(retryAfter ?? "5", 10) }, 503);
     }
 
     if (!gwRes.ok) {
-      return res.status(503).json({ error: "unavailable" });
+      return json({ error: "unavailable" }, 503);
     }
 
     const data = await gwRes.json();
 
-    return res.status(200).json({
+    return json({
       answers: data.answers,
       model: MODEL_ID,
       latencyMs,
@@ -160,10 +183,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   } catch (err) {
     if (err instanceof Error && err.name === "AbortError") {
-      return res.status(504).json({ error: "timeout", details: "Request timed out." });
+      return json({ error: "timeout", details: "Request timed out." }, 504);
     }
     console.error("Gateway error:", err);
-    return res.status(503).json({ error: "unavailable" });
+    return json({ error: "unavailable" }, 503);
   } finally {
     clearTimeout(timer);
   }
