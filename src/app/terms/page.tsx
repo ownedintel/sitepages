@@ -66,9 +66,9 @@ export default function TermsPage() {
               We may provide links to third-party websites, and some of the content appearing to be on this Site is in fact supplied, supported, or provided directly or indirectly by third parties. Agile Intelligency has no responsibility for these third-party websites.
             </p>
 
-            <h2 className="font-display text-h3 text-ink pt-4">8. Decision Model Demo</h2>
+            <h2 className="font-display text-h3 text-ink pt-4">8. Decision Model Playground</h2>
             <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
-              The Decision Model Demo (&ldquo;Demo&rdquo;) at <a href="/demo" className="text-teal-ink hover:text-teal">/demo</a> is provided for informational and evaluation purposes only. By using the Demo you agree to the following additional terms:
+              The Decision Model Playground (&ldquo;Playground&rdquo;) at <a href="/playground" className="text-teal-ink hover:text-teal">/playground</a> is provided for informational and evaluation purposes only. By using the Playground you agree to the following additional terms:
             </p>
             <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
               <strong>Acceptable use.</strong> You will not submit unlawful, harmful, or abusive content; personal data about other people without their consent; or automated or scripted requests (scraping). You will not attempt to circumvent rate limits or security controls.

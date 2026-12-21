@@ -11,7 +11,7 @@ const serviceLinks = [
 ];
 
 const navLinks = [
-  { label: "Playground", href: "/demo" },
+  { label: "Playground", href: "/playground" },
   { label: "Case Studies", href: "/case-studies" },
   { label: "Industries", href: "/industries" },
   { label: "About", href: "/about" },

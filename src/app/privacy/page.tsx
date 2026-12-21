@@ -65,9 +65,9 @@ export default function PrivacyPage() {
               Where granted by applicable law, you may have the right to request access to the personal data that we have collected about you for the purposes of reviewing, modifying, or requesting deletion of the data. If you would like to make a request, please contact us at <a href="mailto:privacy@agileintelligency.com" className="text-teal-ink hover:text-teal">privacy@agileintelligency.com</a>.
             </p>
 
-            <h2 className="font-display text-h3 text-ink pt-4">Decision Model Demo</h2>
+            <h2 className="font-display text-h3 text-ink pt-4">Decision Model Playground</h2>
             <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
-              When you use the Decision Model Demo at <a href="/demo" className="text-teal-ink hover:text-teal">/demo</a>, the following additional terms apply.
+              When you use the Decision Model Playground at <a href="/playground" className="text-teal-ink hover:text-teal">/playground</a>, the following additional terms apply.
             </p>
             <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
               <strong>What we collect:</strong> we do not log or store the content of your demo requests. The Worker proxies your request to the AI Gateway and returns the result without persisting any data. Standard Cloudflare edge logs (IP address, timestamp, URL) may be retained by Cloudflare for up to 72 hours per their data processing terms.

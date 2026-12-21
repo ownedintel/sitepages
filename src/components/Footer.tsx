@@ -7,7 +7,7 @@ const serviceLinks = [
 
   { label: "Case Studies", href: "/#case-studies" },
   { label: "Industries", href: "/industries" },
-  { label: "Decision Model Playground", href: "/demo" },
+  { label: "Decision Model Playground", href: "/playground" },
 ];
 
 const companyLinks = [
