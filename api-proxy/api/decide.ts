@@ -4,19 +4,21 @@ export const config = {
 
 const MODEL_ID = process.env.MODEL_ID ?? "perplexity/pplx-decider-v1.3";
 const AI_GATEWAY_API_KEY = process.env.AI_GATEWAY_API_KEY ?? "";
-const GATEWAY_URL = "https://gateway.ai.vercel.com/v1/decide";
+const GATEWAY_URL = "https://ai-gateway.vercel.sh/v1/decisions";
 const TIMEOUT_MS = 15_000;
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN ?? "https://agileintelligency.com";
 
-// --- Validation ---
+// --- Types ---
 
-const KEY_PATTERN = /^[a-z0-9_]{1,40}$/;
-
-interface Question {
+interface IncomingQuestion {
   type: string;
   instructions: string;
   criteria?: Record<string, string> | string[];
 }
+
+// --- Validation ---
+
+const KEY_PATTERN = /^[a-z0-9_]{1,40}$/;
 
 function validate(body: Record<string, unknown>): { ok: boolean; error?: string; details?: string } {
   const state = body.state;
@@ -41,7 +43,7 @@ function validate(body: Record<string, unknown>): { ok: boolean; error?: string;
     if (!KEY_PATTERN.test(key)) {
       return { ok: false, error: "invalid_request", details: `Key "${key}" is invalid.` };
     }
-    const q = (questions as Record<string, Question>)[key];
+    const q = (questions as Record<string, IncomingQuestion>)[key];
     if (!q || typeof q !== "object") {
       return { ok: false, error: "invalid_request", details: `Question "${key}" is invalid.` };
     }
@@ -82,9 +84,139 @@ function validate(body: Record<string, unknown>): { ok: boolean; error?: string;
   return { ok: true };
 }
 
+// --- Transform: our format → Gateway Decisions API format ---
+
+function buildGatewayRequest(body: Record<string, unknown>) {
+  const questions = body.questions as Record<string, IncomingQuestion>;
+  const questionKeys = Object.keys(questions);
+
+  // Build input (string or message array with images)
+  const images = body.images as string[] | undefined;
+  let input: unknown;
+  if (images && images.length > 0) {
+    const content: unknown[] = [
+      { type: "input_text", text: body.state as string },
+    ];
+    for (const img of images) {
+      content.push({ type: "input_image", image_url: img, detail: "auto" });
+    }
+    input = [{ role: "user", content }];
+  } else {
+    input = body.state as string;
+  }
+
+  // Build questions array
+  const apiQuestions = questionKeys.map((key) => {
+    const q = questions[key];
+
+    if (q.type === "boolean") {
+      return {
+        type: "predicate",
+        name: key,
+        instructions: q.instructions,
+      };
+    }
+
+    if (q.type === "choice") {
+      const criteria = q.criteria as Record<string, string>;
+      return {
+        type: "choice",
+        name: key,
+        instructions: q.instructions,
+        choices: Object.entries(criteria).map(([value, description]) => ({
+          value,
+          description,
+        })),
+      };
+    }
+
+    if (q.type === "score") {
+      const levels = q.criteria as string[];
+      return {
+        type: "score",
+        name: key,
+        instructions: q.instructions,
+        levels: levels.map((label) => ({ label })),
+      };
+    }
+
+    return { type: q.type, name: key, instructions: q.instructions };
+  });
+
+  return { model: MODEL_ID, input, questions: apiQuestions };
+}
+
+// --- Transform: Gateway response → our response format ---
+
+interface GatewayAnswer {
+  type: string;
+  name: string;
+  probability?: number;
+  choice?: string;
+  confidence?: number;
+  score?: number;
+  probabilities?: Array<{ value: unknown; label?: string; probability: number }>;
+}
+
+interface GatewayResponse {
+  model: string;
+  answers: GatewayAnswer[];
+  usage?: { input_tokens: number; output_tokens: number; total_tokens: number };
+}
+
+function transformResponse(gw: GatewayResponse, latencyMs: number) {
+  const answers: Record<string, unknown> = {};
+
+  for (const a of gw.answers) {
+    if (a.type === "predicate") {
+      answers[a.name] = {
+        type: "boolean",
+        value: (a.probability ?? 0) > 0.5,
+        probability: a.probability ?? 0,
+      };
+    } else if (a.type === "choice") {
+      const probs: Record<string, number> = {};
+      if (a.probabilities) {
+        for (const p of a.probabilities) {
+          probs[String(p.value)] = p.probability;
+        }
+      }
+      answers[a.name] = {
+        type: "choice",
+        choice: a.choice,
+        confidence: a.confidence ?? 0,
+        probabilities: probs,
+      };
+    } else if (a.type === "score") {
+      const probs: Record<string, number> = {};
+      if (a.probabilities) {
+        for (const p of a.probabilities) {
+          probs[p.label ?? String(p.value)] = p.probability;
+        }
+      }
+      answers[a.name] = {
+        type: "score",
+        score: a.score ?? 0,
+        expectedLevel: a.score ?? 0,
+        confidence: a.confidence ?? 0,
+        probabilities: probs,
+      };
+    } else if (a.type === "refusal") {
+      answers[a.name] = { type: "refusal" };
+    }
+  }
+
+  return {
+    answers,
+    model: gw.model,
+    latencyMs,
+    inputTokens: gw.usage?.input_tokens ?? 0,
+  };
+}
+
 // --- Helpers ---
 
-function json(data: unknown, status = 200, extraHeaders?: Record<string, string>) {
+function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
@@ -93,7 +225,6 @@ function json(data: unknown, status = 200, extraHeaders?: Record<string, string>
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
       "Access-Control-Max-Age": "86400",
-      ...extraHeaders,
     },
   });
 }
@@ -137,16 +268,9 @@ export default async function handler(request: Request) {
   }
 
   // Build gateway request
-  const gatewayBody: Record<string, unknown> = {
-    model: MODEL_ID,
-    state: body.state,
-    questions: body.questions,
-  };
-  if (Array.isArray(body.images) && body.images.length > 0) {
-    gatewayBody.images = body.images;
-  }
+  const gatewayBody = buildGatewayRequest(body);
 
-  // Call AI Gateway
+  // Call AI Gateway Decisions API
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   const start = Date.now();
@@ -170,17 +294,13 @@ export default async function handler(request: Request) {
     }
 
     if (!gwRes.ok) {
+      const errText = await gwRes.text().catch(() => "");
+      console.error("Gateway error:", gwRes.status, errText.slice(0, 500));
       return json({ error: "unavailable" }, 503);
     }
 
-    const data = await gwRes.json();
-
-    return json({
-      answers: data.answers,
-      model: MODEL_ID,
-      latencyMs,
-      inputTokens: data.usage?.input_tokens ?? 0,
-    });
+    const data: GatewayResponse = await gwRes.json();
+    return json(transformResponse(data, latencyMs));
   } catch (err) {
     if (err instanceof Error && err.name === "AbortError") {
       return json({ error: "timeout", details: "Request timed out." }, 504);
