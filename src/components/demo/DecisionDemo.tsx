@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import type {
   QuestionFormState,
   DecideResponse,
@@ -14,6 +14,8 @@ import QuestionEditor from "./QuestionEditor";
 import ResultsDisplay from "./ResultsDisplay";
 
 const MAX_STATE_CHARS = 32_000;
+const MAX_IMAGES = 2;
+const MAX_IMAGE_SIZE_MB = 1;
 
 let formIdCounter = 100;
 const nextFormId = () => String(formIdCounter++);
@@ -36,6 +38,15 @@ function estimateTokens(text: string): number {
   return Math.ceil(text.length / 4);
 }
 
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function DecisionDemo() {
   // Form state
   const [state, setState] = useState("");
@@ -44,11 +55,48 @@ export default function DecisionDemo() {
   ]);
   const [jsonMode, setJsonMode] = useState(false);
   const [jsonText, setJsonText] = useState("");
+  const [images, setImages] = useState<{ name: string; dataUrl: string }[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Result
   const [result, setResult] = useState<DecideResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  // Image handling
+  const addImages = async (files: FileList | File[]) => {
+    const fileArray = Array.from(files);
+    const remaining = MAX_IMAGES - images.length;
+    if (remaining <= 0) {
+      setError(`At most ${MAX_IMAGES} images.`);
+      return;
+    }
+    const toAdd = fileArray.slice(0, remaining);
+
+    for (const file of toAdd) {
+      if (!file.type.startsWith("image/")) {
+        setError(`"${file.name}" is not an image.`);
+        return;
+      }
+      if (file.size > MAX_IMAGE_SIZE_MB * 1024 * 1024) {
+        setError(`"${file.name}" exceeds ${MAX_IMAGE_SIZE_MB} MB.`);
+        return;
+      }
+    }
+
+    const newImages = await Promise.all(
+      toAdd.map(async (file) => ({
+        name: file.name,
+        dataUrl: await fileToDataUrl(file),
+      }))
+    );
+    setImages((prev) => [...prev, ...newImages]);
+    setError(null);
+  };
+
+  const removeImage = (index: number) => {
+    setImages((prev) => prev.filter((_, i) => i !== index));
+  };
 
   // Build request from form state
   const buildRequest = useCallback((): DecideRequest | null => {
@@ -114,8 +162,12 @@ export default function DecisionDemo() {
       }
     }
 
-    return { state: state.trim(), questions: questionsObj };
-  }, [state, questions, jsonMode, jsonText]);
+    const req: DecideRequest = { state: state.trim(), questions: questionsObj };
+    if (images.length > 0) {
+      req.images = images.map((img) => img.dataUrl);
+    }
+    return req;
+  }, [state, questions, jsonMode, jsonText, images]);
 
   // Submit
   const handleSubmit = async () => {
@@ -161,6 +213,7 @@ export default function DecisionDemo() {
     const tpl = templates[index];
     setState(tpl.state);
     setQuestions(tpl.questions.map((q) => ({ ...q, id: nextFormId() })));
+    setImages([]);
     setResult(null);
     setError(null);
     setJsonMode(false);
@@ -286,6 +339,64 @@ export default function DecisionDemo() {
                   </span>
                 )}
               </div>
+            </div>
+
+            {/* Images */}
+            <div>
+              <label className="block text-xs font-medium text-slate mb-1">
+                Images <span className="font-normal text-slate/60">(optional, up to {MAX_IMAGES})</span>
+              </label>
+              <div className="flex flex-wrap gap-3">
+                {images.map((img, i) => (
+                  <div
+                    key={i}
+                    className="relative group w-20 h-20 rounded-lg border border-ink/10 overflow-hidden bg-ink/5"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={img.dataUrl}
+                      alt={img.name}
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeImage(i)}
+                      className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-ink/60 text-paper text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                      aria-label={`Remove ${img.name}`}
+                    >
+                      x
+                    </button>
+                    <div className="absolute bottom-0 left-0 right-0 bg-ink/50 text-paper text-[9px] px-1 truncate">
+                      {img.name}
+                    </div>
+                  </div>
+                ))}
+                {images.length < MAX_IMAGES && (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="w-20 h-20 rounded-lg border-2 border-dashed border-ink/15 flex flex-col items-center justify-center text-slate/60 hover:border-teal hover:text-teal transition-colors"
+                  >
+                    <svg className="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    <span className="text-[10px]">Add</span>
+                  </button>
+                )}
+              </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                className="hidden"
+                onChange={(e) => {
+                  if (e.target.files?.length) {
+                    addImages(e.target.files);
+                    e.target.value = "";
+                  }
+                }}
+              />
             </div>
 
             {/* Questions */}
