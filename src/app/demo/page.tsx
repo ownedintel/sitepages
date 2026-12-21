@@ -37,24 +37,7 @@ export default function DemoPage() {
           {/* Disclaimer */}
           <div className="mt-8 border-t border-ink/5 pt-6 text-xs text-slate max-w-3xl">
             <p>
-              AI-generated results; may be wrong. Not for decisions about people.
-              Powered by Perplexity Decider v1.3 through the Vercel AI Gateway.
-            </p>
-            <p className="mt-2">
-              <a href="/privacy" className="text-teal-ink hover:text-teal">
-                Privacy notice
-              </a>
-              {" · "}
-              <a href="/terms" className="text-teal-ink hover:text-teal">
-                Terms of use
-              </a>
-              {" · "}
-              <a
-                href="mailto:privacy@agileintelligency.com"
-                className="text-teal-ink hover:text-teal"
-              >
-                Contact
-              </a>
+              AI-generated results; may be wrong.
             </p>
           </div>
         </div>

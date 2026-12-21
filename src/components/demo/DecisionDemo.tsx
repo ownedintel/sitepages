@@ -428,11 +428,23 @@ export default function DecisionDemo() {
         <div className="text-xs text-slate border-t border-ink/5 pt-4">
           <p>
             Don&apos;t enter personal or confidential information. Requests are
-            sent to Vercel and Perplexity as described in our{" "}
+            sent to Vercel and Perplexity.
+          </p>
+          <p className="mt-2">
             <a href="/privacy" className="text-teal-ink hover:text-teal">
               Privacy notice
             </a>
-            .
+            {" · "}
+            <a href="/terms" className="text-teal-ink hover:text-teal">
+              Terms of use
+            </a>
+            {" · "}
+            <a
+              href="mailto:privacy@agileintelligency.com"
+              className="text-teal-ink hover:text-teal"
+            >
+              Contact
+            </a>
           </p>
         </div>
 
