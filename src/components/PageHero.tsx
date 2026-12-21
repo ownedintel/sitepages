@@ -63,7 +63,7 @@ export default function PageHero({
             )}
           </h1>
           {description && (
-            <p className="mt-8 text-lg leading-relaxed text-ink/70 reveal reveal-delay-2">
+            <p className="mt-8 text-[0.95rem] leading-relaxed text-ink/60 reveal reveal-delay-2">
               {description}
             </p>
           )}
