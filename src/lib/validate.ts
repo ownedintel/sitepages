@@ -1,4 +1,4 @@
-import type { DecideRequestBody, Question } from "../types";
+import type { Question } from "./demo-types";
 
 const KEY_PATTERN = /^[a-z0-9_]{1,40}$/;
 const MAX_QUESTIONS = 10;
@@ -15,12 +15,18 @@ interface ValidationResult {
   details?: string;
 }
 
+interface RequestBody {
+  state: unknown;
+  questions: unknown;
+  images?: unknown;
+}
+
 export function validateRequest(body: unknown): ValidationResult {
   if (!body || typeof body !== "object") {
     return { ok: false, error: "invalid_request", details: "Body must be a JSON object." };
   }
 
-  const b = body as DecideRequestBody;
+  const b = body as RequestBody;
 
   // State
   if (typeof b.state !== "string" || b.state.trim().length === 0) {
@@ -35,7 +41,8 @@ export function validateRequest(body: unknown): ValidationResult {
     return { ok: false, error: "invalid_request", details: "Questions must be a keyed object." };
   }
 
-  const keys = Object.keys(b.questions);
+  const questions = b.questions as Record<string, unknown>;
+  const keys = Object.keys(questions);
   if (keys.length === 0) {
     return { ok: false, error: "invalid_request", details: "At least one question is required." };
   }
@@ -52,7 +59,7 @@ export function validateRequest(body: unknown): ValidationResult {
       };
     }
 
-    const q = b.questions[key] as Question;
+    const q = questions[key] as Question;
     const v = validateQuestion(key, q);
     if (!v.ok) return v;
   }
