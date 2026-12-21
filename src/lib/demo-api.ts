@@ -1,10 +1,13 @@
 import type { DecideRequest, DecideResponse, ApiError } from "./demo-types";
 
+const API_BASE =
+  process.env.NEXT_PUBLIC_DEMO_API_URL ?? "https://api.agileintelligency.com";
+
 export async function decide(
   req: DecideRequest
 ): Promise<{ data?: DecideResponse; error?: ApiError }> {
   try {
-    const res = await fetch("/api/decide", {
+    const res = await fetch(`${API_BASE}/api/decide`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(req),
