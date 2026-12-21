@@ -12,18 +12,16 @@ export const metadata: Metadata = {
 export default function DemoPage() {
   return (
     <PageLayout>
-      <section className="pt-32 pb-16 lg:pt-44 lg:pb-20">
-        <div className="mx-auto w-full max-w-[1240px] px-6 sm:px-8 lg:px-12">
-          <PageHero
-            eyebrow="Live demo"
-            title="Decision Model"
-            titleAccent="Demo"
-            description="Describe a situation, ask typed questions with options, and see the model's answer with a probability for each option — in a single forward pass, no text generation."
-          />
+      <PageHero
+        eyebrow="Live demo"
+        title="Decision Model"
+        titleAccent="Demo"
+        description="Describe a situation, ask typed questions with options, and see the model's answer with a probability for each option — in a single forward pass, no text generation."
+      />
 
-          <div className="mt-12">
-            <DecisionDemo />
-          </div>
+      <section className="pb-16 lg:pb-20">
+        <div className="mx-auto w-full max-w-[1240px] px-6 sm:px-8 lg:px-12">
+          <DecisionDemo />
 
           {/* Disclaimer */}
           <div className="mt-12 border-t border-ink/5 pt-6 text-xs text-slate max-w-3xl">
