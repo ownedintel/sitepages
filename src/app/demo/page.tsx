@@ -16,7 +16,7 @@ export default function DemoPage() {
         eyebrow="Playground"
         title="Decision Model"
         titleAccent="Playground"
-        description="Here you can experiment with a foundation decision model used in some of our projects. Given it's a generic model, its performance on a specific scenario can be improved."
+        description="Here you can experiment with a foundation decision model used in some of our projects. As a foundation model, its accuracy improves significantly when fine-tuned on your proprietary data."
       />
 
       <section className="pb-16 lg:pb-20">

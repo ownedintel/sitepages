@@ -17,7 +17,7 @@ export default function IndustriesPage() {
         title="Decision models for every regulated, data-rich industry"
         description="Every industry below has high-volume decisions that are still made manually or by generic cloud APIs. We fine-tune models on your proprietary data so those decisions are faster, more accurate, and fully owned by you."
       />
-      <Industries />
+      <Industries hideHeader />
       <CTASection />
     </PageLayout>
   );

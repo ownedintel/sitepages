@@ -67,26 +67,27 @@ const industries = [
   },
 ];
 
-export default function Industries() {
+export default function Industries({ hideHeader = false }: { hideHeader?: boolean }) {
   return (
     <section id="industries" className="border-t border-ink/8 py-20 lg:py-28">
       <div className="mx-auto w-full max-w-container px-6 sm:px-8 lg:px-12">
-        {/* Section header */}
-        <div className="reveal">
-          <p className="flex items-baseline gap-3 text-eyebrow font-medium uppercase text-teal-ink">
-            <span
-              aria-hidden
-              className="h-px w-6 shrink-0 translate-y-[calc(0.5px-0.365em)] bg-teal"
-            />
-            Industries
-          </p>
-          <h2 className="font-display text-h2 text-ink mt-5 max-w-[28ch]">
-            Decision models for every regulated, data-rich industry.
-          </h2>
-          <p className="mt-4 max-w-[62ch] text-[0.95rem] text-ink/60">
-            Fine-tuned on your proprietary data. Deployed on your infrastructure. Owned by you.
-          </p>
-        </div>
+        {!hideHeader && (
+          <div className="reveal">
+            <p className="flex items-baseline gap-3 text-eyebrow font-medium uppercase text-teal-ink">
+              <span
+                aria-hidden
+                className="h-px w-6 shrink-0 translate-y-[calc(0.5px-0.365em)] bg-teal"
+              />
+              Industries
+            </p>
+            <h2 className="font-display text-h2 text-ink mt-5 max-w-[28ch]">
+              Decision models for every regulated, data-rich industry.
+            </h2>
+            <p className="mt-4 max-w-[62ch] text-[0.95rem] text-ink/60">
+              Fine-tuned on your proprietary data. Deployed on your infrastructure. Owned by you.
+            </p>
+          </div>
+        )}
 
         {/* Industry cards */}
         <div className="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
