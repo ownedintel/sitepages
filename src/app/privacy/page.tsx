@@ -65,6 +65,29 @@ export default function PrivacyPage() {
               Where granted by applicable law, you may have the right to request access to the personal data that we have collected about you for the purposes of reviewing, modifying, or requesting deletion of the data. If you would like to make a request, please contact us at <a href="mailto:privacy@agileintelligency.com" className="text-teal-ink hover:text-teal">privacy@agileintelligency.com</a>.
             </p>
 
+            <h2 className="font-display text-h3 text-ink pt-4">Decision Model Demo</h2>
+            <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
+              When you use the Decision Model Demo at <a href="/demo" className="text-teal-ink hover:text-teal">/demo</a>, the following additional terms apply.
+            </p>
+            <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
+              <strong>What we collect for every demo request:</strong> a request identifier, timestamp, a hashed representation of your IP address (using a salt that rotates monthly, so records cannot be linked across months), your country (from the Cloudflare CF-IPCountry header; we do not store your IP address), the model used, input token count, number of questions, whether images were attached, whether a CAPTCHA was used, the HTTP status code, response latency, and estimated cost. This metadata is kept for 90 days.
+            </p>
+            <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
+              <strong>Content logging (opt-in only):</strong> if you tick the &ldquo;Let us keep the text of this request&rdquo; checkbox, we also store a redacted copy of your state text, questions, and the model&apos;s answers. Before storage, we automatically replace email addresses, phone numbers, payment card numbers, government ID numbers, and IP addresses with placeholders. This content is kept for 30 days. You may delete your logged request at any time using the request ID shown with your results, either through the &ldquo;Delete my request&rdquo; button or by emailing us.
+            </p>
+            <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
+              <strong>Third-party processors:</strong> demo requests are processed by <strong>Cloudflare</strong> (hosting and security), <strong>Vercel</strong> (AI Gateway), and <strong>Perplexity</strong> (the decision model provider, accessed through Vercel). The model used (Perplexity Decider v1.3) is not a Zero Data Retention model, so Perplexity may retain your inputs under its own terms. We encourage you not to enter personal or confidential information.
+            </p>
+            <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
+              <strong>Cookies:</strong> the demo uses a rate-limit cookie and Cloudflare Turnstile (a CAPTCHA service). Both are strictly necessary for security and abuse prevention, so no cookie consent banner is required. No analytics or advertising cookies are used.
+            </p>
+            <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
+              <strong>Legal basis:</strong> metadata logging for security and abuse prevention relies on our legitimate interests (GDPR Art. 6(1)(f)). Content logging relies on your consent (GDPR Art. 6(1)(a)), given through the opt-in checkbox. You may withdraw consent at any time by deleting your request or contacting us.
+            </p>
+            <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
+              <strong>International transfers:</strong> your data may be transferred to the United States where our processors operate. We rely on the EU&ndash;US Data Privacy Framework certifications of our processors and standard contractual clauses where applicable.
+            </p>
+
             <h2 className="font-display text-h3 text-ink pt-4">Changes to Privacy Policy</h2>
             <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
               By visiting and using the Sites, you consent to the collection, use, and storage of your personal data by us in the manner described in this Privacy Policy and elsewhere on the Site. We reserve the right to make changes to this Privacy Policy from time to time.
