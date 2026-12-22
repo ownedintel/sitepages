@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, FormEvent } from "react";
 import PageLayout from "@/components/PageLayout";
 import PageHero from "@/components/PageHero";
 
@@ -9,8 +9,11 @@ const tabs = [
   { id: "email", label: "Send an Email" },
 ] as const;
 
+type FormStatus = "idle" | "sending" | "sent" | "error";
+
 export default function ContactPage() {
   const [activeTab, setActiveTab] = useState<"schedule" | "email">("schedule");
+  const [formStatus, setFormStatus] = useState<FormStatus>("idle");
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -18,6 +21,39 @@ export default function ContactPage() {
     script.async = true;
     document.body.appendChild(script);
   }, []);
+
+  // Handle ?sent=true from FormSubmit redirect (non-JS fallback)
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.search.includes("sent=true")) {
+      setFormStatus("sent");
+      setActiveTab("email");
+    }
+  }, []);
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setFormStatus("sending");
+
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+
+    try {
+      const res = await fetch("https://formsubmit.co/ajax/vlad@agileintelligency.com", {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: formData,
+      });
+
+      if (res.ok) {
+        setFormStatus("sent");
+        form.reset();
+      } else {
+        setFormStatus("error");
+      }
+    } catch {
+      setFormStatus("error");
+    }
+  };
 
   return (
     <PageLayout>
@@ -55,77 +91,110 @@ export default function ContactPage() {
             />
             {activeTab === "email" && (
               <div className="border border-ink/10 bg-paper p-8 sm:p-12">
-                <form
-                  action="https://formsubmit.co/vlad@agileintelligency.com"
-                  method="POST"
-                  className="mx-auto max-w-[640px] space-y-6"
-                >
-                  {/* FormSubmit config */}
-                  <input type="hidden" name="_subject" value="New inquiry from agileintelligency.com" />
-                  <input type="hidden" name="_captcha" value="false" />
-                  <input type="hidden" name="_next" value="https://agileintelligency.com/contact-us?sent=true" />
-                  <input type="text" name="_honey" className="hidden" />
+                {formStatus === "sent" ? (
+                  <div className="mx-auto max-w-[640px] text-center py-12">
+                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-teal/10 mb-4">
+                      <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6 text-teal">
+                        <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </div>
+                    <h3 className="font-display text-h3 text-ink">Message sent</h3>
+                    <p className="mt-3 text-[0.95rem] text-ink/60">
+                      Thank you for reaching out. We typically respond within one business day.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setFormStatus("idle")}
+                      className="mt-6 text-sm font-medium text-teal-ink hover:text-teal transition-colors"
+                    >
+                      Send another message
+                    </button>
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={handleSubmit}
+                    className="mx-auto max-w-[640px] space-y-6"
+                  >
+                    {/* FormSubmit config */}
+                    <input type="hidden" name="_subject" value="New inquiry from agileintelligency.com" />
+                    <input type="hidden" name="_captcha" value="false" />
+                    <input type="text" name="_honey" className="hidden" />
 
-                  <div className="grid gap-6 sm:grid-cols-2">
+                    <div className="grid gap-6 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="name" className="block text-sm font-medium text-ink/80">Name</label>
+                        <input
+                          type="text"
+                          id="name"
+                          name="name"
+                          required
+                          disabled={formStatus === "sending"}
+                          className="mt-2 w-full border border-ink/15 bg-paper px-4 py-3 text-[0.95rem] text-ink outline-none transition-colors focus:border-teal disabled:opacity-50"
+                          placeholder="Your name"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="email" className="block text-sm font-medium text-ink/80">Email</label>
+                        <input
+                          type="email"
+                          id="email"
+                          name="email"
+                          required
+                          disabled={formStatus === "sending"}
+                          className="mt-2 w-full border border-ink/15 bg-paper px-4 py-3 text-[0.95rem] text-ink outline-none transition-colors focus:border-teal disabled:opacity-50"
+                          placeholder="you@company.com"
+                        />
+                      </div>
+                    </div>
+
                     <div>
-                      <label htmlFor="name" className="block text-sm font-medium text-ink/80">Name</label>
+                      <label htmlFor="company" className="block text-sm font-medium text-ink/80">Company</label>
                       <input
                         type="text"
-                        id="name"
-                        name="name"
-                        required
-                        className="mt-2 w-full border border-ink/15 bg-paper px-4 py-3 text-[0.95rem] text-ink outline-none transition-colors focus:border-teal"
-                        placeholder="Your name"
+                        id="company"
+                        name="company"
+                        disabled={formStatus === "sending"}
+                        className="mt-2 w-full border border-ink/15 bg-paper px-4 py-3 text-[0.95rem] text-ink outline-none transition-colors focus:border-teal disabled:opacity-50"
+                        placeholder="Company name"
                       />
                     </div>
+
                     <div>
-                      <label htmlFor="email" className="block text-sm font-medium text-ink/80">Email</label>
-                      <input
-                        type="email"
-                        id="email"
-                        name="email"
+                      <label htmlFor="message" className="block text-sm font-medium text-ink/80">Message</label>
+                      <textarea
+                        id="message"
+                        name="message"
                         required
-                        className="mt-2 w-full border border-ink/15 bg-paper px-4 py-3 text-[0.95rem] text-ink outline-none transition-colors focus:border-teal"
-                        placeholder="you@company.com"
+                        rows={5}
+                        disabled={formStatus === "sending"}
+                        className="mt-2 w-full resize-y border border-ink/15 bg-paper px-4 py-3 text-[0.95rem] text-ink outline-none transition-colors focus:border-teal disabled:opacity-50"
+                        placeholder="Tell us about your use case or what you'd like to discuss"
                       />
                     </div>
-                  </div>
 
-                  <div>
-                    <label htmlFor="company" className="block text-sm font-medium text-ink/80">Company</label>
-                    <input
-                      type="text"
-                      id="company"
-                      name="company"
-                      className="mt-2 w-full border border-ink/15 bg-paper px-4 py-3 text-[0.95rem] text-ink outline-none transition-colors focus:border-teal"
-                      placeholder="Company name"
-                    />
-                  </div>
+                    {formStatus === "error" && (
+                      <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                        Something went wrong. Please try again or email us directly at{" "}
+                        <a href="mailto:vlad@agileintelligency.com" className="underline">vlad@agileintelligency.com</a>.
+                      </div>
+                    )}
 
-                  <div>
-                    <label htmlFor="message" className="block text-sm font-medium text-ink/80">Message</label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      required
-                      rows={5}
-                      className="mt-2 w-full resize-y border border-ink/15 bg-paper px-4 py-3 text-[0.95rem] text-ink outline-none transition-colors focus:border-teal"
-                      placeholder="Tell us about your use case or what you'd like to discuss"
-                    />
-                  </div>
+                    <button
+                      type="submit"
+                      disabled={formStatus === "sending"}
+                      className="inline-flex items-center gap-2 bg-deep-teal px-8 py-3.5 text-sm font-medium text-cream transition-all duration-300 hover:bg-deep-teal/90 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {formStatus === "sending" ? "Sending..." : "Send message"}
+                      {formStatus !== "sending" && (
+                        <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4">
+                          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      )}
+                    </button>
 
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-2 bg-deep-teal px-8 py-3.5 text-sm font-medium text-cream transition-all duration-300 hover:bg-deep-teal/90"
-                  >
-                    Send message
-                    <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4">
-                      <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-
-                  <p className="text-sm text-slate">We typically respond within one business day.</p>
-                </form>
+                    <p className="text-sm text-slate">We typically respond within one business day.</p>
+                  </form>
+                )}
               </div>
             )}
           </div>
