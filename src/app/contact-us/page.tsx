@@ -38,7 +38,7 @@ export default function ContactPage() {
     const formData = new FormData(form);
 
     try {
-      const res = await fetch("https://formsubmit.co/ajax/vlad@agileintelligency.com", {
+      const res = await fetch("https://formsubmit.co/ajax/mark@agileintelligency.com", {
         method: "POST",
         headers: { Accept: "application/json" },
         body: formData,
@@ -175,7 +175,7 @@ export default function ContactPage() {
                     {formStatus === "error" && (
                       <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                         Something went wrong. Please try again or email us directly at{" "}
-                        <a href="mailto:vlad@agileintelligency.com" className="underline">vlad@agileintelligency.com</a>.
+                        <a href="mailto:mark@agileintelligency.com" className="underline">mark@agileintelligency.com</a>.
                       </div>
                     )}
 
