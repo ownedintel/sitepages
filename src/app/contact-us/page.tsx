@@ -11,6 +11,8 @@ const tabs = [
 
 type FormStatus = "idle" | "sending" | "sent" | "error";
 
+const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? "";
+
 export default function ContactPage() {
   const [activeTab, setActiveTab] = useState<"schedule" | "email">("schedule");
   const [formStatus, setFormStatus] = useState<FormStatus>("idle");
@@ -22,14 +24,6 @@ export default function ContactPage() {
     document.body.appendChild(script);
   }, []);
 
-  // Handle ?sent=true from FormSubmit redirect (non-JS fallback)
-  useEffect(() => {
-    if (typeof window !== "undefined" && window.location.search.includes("sent=true")) {
-      setFormStatus("sent");
-      setActiveTab("email");
-    }
-  }, []);
-
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFormStatus("sending");
@@ -38,13 +32,25 @@ export default function ContactPage() {
     const formData = new FormData(form);
 
     try {
-      const res = await fetch("https://formsubmit.co/ajax/mark@agileintelligency.com", {
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: { Accept: "application/json" },
-        body: formData,
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: "New inquiry from agileintelligency.com",
+          from_name: "Agile Intelligency Website",
+          name: formData.get("name"),
+          email: formData.get("email"),
+          company: formData.get("company"),
+          message: formData.get("message"),
+        }),
       });
 
-      if (res.ok) {
+      const data = await res.json();
+      if (data.success) {
         setFormStatus("sent");
         form.reset();
       } else {
@@ -115,10 +121,8 @@ export default function ContactPage() {
                     onSubmit={handleSubmit}
                     className="mx-auto max-w-[640px] space-y-6"
                   >
-                    {/* FormSubmit config */}
-                    <input type="hidden" name="_subject" value="New inquiry from agileintelligency.com" />
-                    <input type="hidden" name="_captcha" value="false" />
-                    <input type="text" name="_honey" className="hidden" />
+                    {/* Honeypot for spam prevention */}
+                    <input type="checkbox" name="botcheck" className="hidden" />
 
                     <div className="grid gap-6 sm:grid-cols-2">
                       <div>
@@ -175,7 +179,7 @@ export default function ContactPage() {
                     {formStatus === "error" && (
                       <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                         Something went wrong. Please try again or email us directly at{" "}
-                        <a href="mailto:mark@agileintelligency.com" className="underline">mark@agileintelligency.com</a>.
+                        <a href="mailto:vlad@agileintelligency.com" className="underline">vlad@agileintelligency.com</a>.
                       </div>
                     )}
 
