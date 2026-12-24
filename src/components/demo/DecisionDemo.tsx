@@ -429,15 +429,6 @@ export default function DecisionDemo() {
           <p>
             Don&apos;t enter personal or confidential information. AI-generated results; may be wrong.
           </p>
-          <p className="mt-2">
-            <a href="/privacy" className="text-teal-ink hover:text-teal">
-              Privacy notice
-            </a>
-            {" · "}
-            <a href="/terms" className="text-teal-ink hover:text-teal">
-              Terms of use
-            </a>
-          </p>
         </div>
 
         {/* Submit */}

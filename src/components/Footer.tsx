@@ -17,8 +17,8 @@ const companyLinks = [
 ];
 
 const legalLinks = [
-  { label: "Privacy", href: "/privacy" },
-  { label: "Terms", href: "/terms" },
+  { label: "Privacy notice", href: "/privacy" },
+  { label: "Terms of use", href: "/terms" },
 ];
 
 export default function Footer() {
