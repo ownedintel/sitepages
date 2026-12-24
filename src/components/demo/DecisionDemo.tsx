@@ -427,8 +427,7 @@ export default function DecisionDemo() {
         {/* Privacy notice */}
         <div className="text-xs text-slate border-t border-ink/5 pt-4">
           <p>
-            Don&apos;t enter personal or confidential information. Requests are
-            sent to Vercel and Perplexity.
+            Don&apos;t enter personal or confidential information. AI-generated results; may be wrong.
           </p>
           <p className="mt-2">
             <a href="/privacy" className="text-teal-ink hover:text-teal">
@@ -437,13 +436,6 @@ export default function DecisionDemo() {
             {" · "}
             <a href="/terms" className="text-teal-ink hover:text-teal">
               Terms of use
-            </a>
-            {" · "}
-            <a
-              href="mailto:privacy@agileintelligency.com"
-              className="text-teal-ink hover:text-teal"
-            >
-              Contact
             </a>
           </p>
         </div>

@@ -7,6 +7,17 @@ export const metadata: Metadata = {
   description: "Join Agile Intelligency. Build fine-tuned decision models and deploy them on client-owned infrastructure.",
 };
 
+const openRoles = [
+  {
+    title: "B2B Marketing / Business Development Contractor",
+    type: "Commission Only (1099)",
+    location: "Seattle / Remote",
+    applyUrl: "https://wellfound.com/l/2CUJUt",
+    description:
+      "Help enterprises discover sovereign AI. You will identify and engage mid-to-large companies that would benefit from fine-tuned decision models on their own infrastructure. Commission-based, fully remote.",
+  },
+];
+
 export default function CareersPage() {
   return (
     <PageLayout>
@@ -23,20 +34,39 @@ export default function CareersPage() {
               <span aria-hidden className="h-px w-6 shrink-0 translate-y-[calc(0.5px-0.365em)] bg-teal" />
               Open roles
             </p>
-            <h2 className="font-display text-h2 text-ink mt-5">No open roles right now</h2>
-            <p className="mt-4 max-w-[52ch] text-[0.95rem] leading-relaxed text-ink/70">
-              We are between searches at the moment. Roles go live here the moment they open, so check back soon.
-            </p>
+            <h2 className="font-display text-h2 text-ink mt-5">Current openings</h2>
           </div>
 
-          <div className="mt-16 flex min-h-[300px] items-center justify-center border border-dashed border-ink/15 bg-beige/50 reveal reveal-delay-1">
-            <div className="text-center px-8">
-              <svg viewBox="0 0 24 24" fill="none" className="mx-auto h-12 w-12 text-teal/25">
-                <path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z" stroke="currentColor" strokeWidth="1.5" />
-                <path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
-              <p className="mt-4 text-sm text-slate">No positions listed</p>
-            </div>
+          <div className="mt-12 space-y-6">
+            {openRoles.map((role, i) => (
+              <div key={i} className={`reveal reveal-delay-${i + 1} border border-ink/10 bg-paper p-8 sm:p-10`}>
+                <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="flex-1">
+                    <h3 className="font-display text-h3 text-ink">{role.title}</h3>
+                    <div className="mt-3 flex flex-wrap gap-3">
+                      <span className="inline-flex items-center border border-ink/10 bg-beige px-3 py-1 text-xs font-medium text-ink/70">
+                        {role.type}
+                      </span>
+                      <span className="inline-flex items-center border border-ink/10 bg-beige px-3 py-1 text-xs font-medium text-ink/70">
+                        {role.location}
+                      </span>
+                    </div>
+                    <p className="mt-4 text-[0.95rem] leading-relaxed text-ink/70">{role.description}</p>
+                  </div>
+                  <a
+                    href={role.applyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 items-center gap-2 bg-deep-teal px-6 py-3 text-sm font-medium text-cream transition-all duration-300 hover:bg-deep-teal/90"
+                  >
+                    Apply on Wellfound
+                    <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4">
+                      <path d="M4 12L12 4M12 4H6M12 4v6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>

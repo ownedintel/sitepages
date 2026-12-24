@@ -34,12 +34,7 @@ export default function DemoPage() {
             </p>
           </div>
 
-          {/* Disclaimer */}
-          <div className="mt-8 border-t border-ink/5 pt-6 text-xs text-slate max-w-3xl">
-            <p>
-              AI-generated results; may be wrong.
-            </p>
-          </div>
+
         </div>
       </section>
     </PageLayout>
