@@ -70,13 +70,13 @@ export default function PrivacyPage() {
               When you use the Decision Model Playground at <a href="/playground" className="text-teal-ink hover:text-teal">/playground</a>, the following additional terms apply.
             </p>
             <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
-              <strong>What we collect:</strong> we do not log or store the content of your demo requests. The Worker proxies your request to the AI Gateway and returns the result without persisting any data. Standard Cloudflare edge logs (IP address, timestamp, URL) may be retained by Cloudflare for up to 72 hours per their data processing terms.
+              <strong>What we collect:</strong> we do not log or store the content of your Playground requests. The Worker proxies your request to the AI Gateway and returns the result without persisting any data. Standard Cloudflare edge logs (IP address, timestamp, URL) may be retained by Cloudflare for up to 72 hours per their data processing terms.
             </p>
             <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
-              <strong>Third-party processors:</strong> demo requests are processed by <strong>Cloudflare</strong> (Worker hosting), <strong>Vercel</strong> (AI Gateway), and <strong>Perplexity</strong> (the decision model provider, accessed through Vercel). Perplexity may retain your inputs under its own terms. We encourage you not to enter personal or confidential information.
+              <strong>Third-party processors:</strong> Playground requests are processed by <strong>Cloudflare</strong> (Worker hosting), <strong>Vercel</strong> (AI Gateway), and <strong>Perplexity</strong> (the decision model provider, accessed through Vercel). Perplexity may retain your inputs under its own terms. We encourage you not to enter personal or confidential information.
             </p>
             <p className="text-[1.0625rem] leading-[1.7] text-ink/80">
-              <strong>Cookies:</strong> the demo does not set any cookies. No analytics or advertising cookies are used.
+              <strong>Cookies:</strong> the Playground does not set any cookies. No analytics or advertising cookies are used.
             </p>
 
             <h2 className="font-display text-h3 text-ink pt-4">Changes to Privacy Policy</h2>
